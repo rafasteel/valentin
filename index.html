@@ -1,0 +1,587 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Para Cami</title>
+
+<style>
+:root{
+  --bg1:#fde2ee;
+  --bg2:#e8f2ff;
+
+  --yes1:#fff1c7;
+  --yes2:#ffd6e8;
+  --yes3:#d6f7ff;
+
+  --card: rgba(255,255,255,.80);
+  --stroke: rgba(0,0,0,.08);
+  --text:#1f1f1f;
+  --soft:#505050;
+  --shadow: 0 22px 70px rgba(0,0,0,.16);
+  --shadow2: 0 16px 40px rgba(0,0,0,.12);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  color:var(--text);
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow:auto;
+  position:relative;
+  padding: 20px 0;
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(900px 600px at 20% 10%, #ffffff 0%, transparent 60%),
+    linear-gradient(135deg,var(--yes1), var(--yes2), var(--yes3));
+  opacity:0;
+  transition:opacity .8s ease;
+  z-index:-1;
+}
+body.yesMode::after{ opacity:1; }
+
+/* Corazones flotando */
+.hearts{ position:fixed; inset:0; pointer-events:none; opacity:.35; }
+.fheart{
+  position:absolute;
+  width:16px; height:16px;
+  transform: translateY(110vh) rotate(-45deg);
+  background: rgba(255, 95, 160, .28);
+  animation: floatUp linear infinite;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,.10));
+}
+.fheart::before,.fheart::after{
+  content:"";
+  position:absolute;
+  width:16px; height:16px;
+  background: rgba(255, 95, 160, .28);
+  border-radius:50%;
+}
+.fheart::before{ top:-8px; left:0; }
+.fheart::after{ left:8px; top:0; }
+
+@keyframes floatUp{
+  0%{ transform: translateY(110vh) translateX(0) rotate(-45deg); opacity:0; }
+  10%{ opacity:1; }
+  100%{ transform: translateY(-25vh) translateX(50px) rotate(-45deg); opacity:0; }
+}
+
+.wrap{ width:min(1050px, 94vw); padding: 18px; }
+
+.hero{
+  background: var(--card);
+  border:1px solid var(--stroke);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  backdrop-filter: blur(12px);
+}
+
+.topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.title{
+  margin:0;
+  font-weight:950;
+  font-size: clamp(18px, 2.2vw, 22px);
+  color:#2a2a2a;
+}
+.badge{
+  background:#fff;
+  border:1px solid var(--stroke);
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:13px;
+  font-weight:800;
+  color:#444;
+}
+
+.bigQ{ margin-top:14px; text-align:center; }
+.bigQ h1{
+  margin:0;
+  font-size: clamp(30px, 4.2vw, 52px);
+  letter-spacing:-0.5px;
+  font-weight:1000;
+}
+.bigQ .sub{
+  margin-top:8px;
+  font-size: 14px;
+  color: var(--soft);
+  font-weight:700;
+}
+
+.bigButtons{
+  margin-top:18px;
+  display:flex;
+  gap:14px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.bigButtons button{
+  border:0;
+  cursor:pointer;
+  border-radius: 20px;
+  padding: 16px 26px;
+  font-size: 20px;
+  font-weight: 1000;
+  box-shadow: var(--shadow2);
+  transition: transform .12s ease, filter .12s ease;
+  user-select:none;
+}
+.bigButtons button:hover{ transform: translateY(-2px); filter: brightness(1.02); }
+
+.btnYes{ background: linear-gradient(135deg, #9ff0c8, #6adfa9); color:#114b34; }
+.btnNo{ background: #f0f0f0; color:#333; border:1px solid rgba(0,0,0,.08); }
+
+.audioRow{
+  margin-top: 12px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.audioBtn{
+  padding:10px 16px;
+  border-radius:14px;
+  font-weight:950;
+  border:1px solid var(--stroke);
+  background:#fff;
+  cursor:pointer;
+}
+
+.counterWrap{ margin-top: 18px; display:grid; gap:10px; }
+.counterLabel{ text-align:center; font-weight:950; color:#2b2b2b; }
+.counter{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:10px;
+}
+@media (max-width:520px){ .counter{ grid-template-columns: repeat(2, 1fr); } }
+.pill{
+  background:#ffffff;
+  border:1px solid var(--stroke);
+  border-radius:18px;
+  padding:12px;
+  text-align:center;
+}
+.pill .num{ font-size:22px; font-weight:1000; }
+.pill .txt{ font-size:12px; color:#666; font-weight:900; }
+
+.carousel{
+  margin-top: 18px;
+  background:#fff;
+  border:1px solid var(--stroke);
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: var(--shadow2);
+}
+.slide{
+  position:relative;
+  width:100%;
+  height: 440px;
+  border-radius: 18px;
+  overflow:hidden;
+  background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.95), rgba(0,0,0,.03));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+@media(max-width:520px){ .slide{ height: 330px; } }
+.slide img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+  transition: opacity .35s ease, transform .6s ease;
+  opacity:1;
+  padding: 10px;
+}
+.slide.fading img{ opacity:0; transform: scale(1.02); }
+
+.navBtns{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 0 10px;
+  pointer-events:none;
+}
+.navBtn{
+  pointer-events:auto;
+  width:46px;
+  height:46px;
+  border-radius:999px;
+  border:1px solid rgba(0,0,0,.12);
+  background: rgba(255,255,255,.92);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:1000;
+  cursor:pointer;
+  user-select:none;
+}
+.dots{ margin-top:12px; display:flex; justify-content:center; gap:8px; }
+.dot{
+  width:10px; height:10px; border-radius:999px;
+  background: rgba(0,0,0,.18);
+  cursor:pointer;
+  transition: transform .15s ease, background .15s ease;
+}
+.dot.active{ background: rgba(0,0,0,.55); transform: scale(1.15); }
+
+.reveal{
+  margin-top:16px;
+  display:none;
+  background: var(--card);
+  border:1px solid var(--stroke);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: var(--shadow2);
+}
+.reveal.show{ display:block; }
+.reveal h2{ margin:0 0 10px 0; font-size: 22px; font-weight: 1000; }
+.reveal p{ margin:0; color: var(--soft); line-height: 1.65; font-size: 16px; }
+
+@keyframes heartbeat{
+  0%{transform:scale(1)}
+  25%{transform:scale(1.04)}
+  50%{transform:scale(.98)}
+  75%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+.hero.heartbeat{ animation: heartbeat .8s ease; }
+.hero.glow{
+  box-shadow: 0 26px 80px rgba(255, 120, 180, .22), var(--shadow);
+  transition: box-shadow .8s ease;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background: rgba(0,0,0,.45);
+  z-index:20;
+}
+.modal.show{ display:flex; }
+.modal .box{
+  background:#fff;
+  padding:22px;
+  border-radius:24px;
+  width:min(560px,90vw);
+  text-align:center;
+  transform:scale(.85);
+  opacity:0;
+  transition:.35s;
+}
+.modal.show .box{ transform:scale(1); opacity:1; }
+.modal h3{ margin:0 0 10px 0; font-size:24px; }
+.modal p{
+  margin:0 0 14px 0;
+  color:#444;
+  line-height:1.55;
+  min-height: 64px;
+}
+
+.pop-heart{
+  position:fixed;
+  width:16px; height:16px;
+  transform: rotate(-45deg);
+  background: rgba(255, 95, 160, .75);
+  pointer-events:none;
+  animation: pop 1.2s ease forwards;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.18));
+}
+.pop-heart::before,.pop-heart::after{
+  content:"";
+  position:absolute;
+  width:16px; height:16px;
+  background: rgba(255, 95, 160, .75);
+  border-radius:50%;
+}
+.pop-heart::before{ top:-8px; left:0; }
+.pop-heart::after{ left:8px; top:0; }
+@keyframes pop{
+  from{ transform: rotate(-45deg) scale(0) translate(0,0); opacity:1; }
+  to{ transform: rotate(-45deg) scale(1.4) translate(var(--x),var(--y)); opacity:0; }
+}
+
+.footer{ margin-top:12px; font-size:13px; color:#666; text-align:center; }
+</style>
+</head>
+
+<body>
+<div class="hearts" id="hearts"></div>
+
+<div class="wrap">
+  <section class="hero" id="hero">
+    <div class="topline">
+      <div class="title">Para Cami</div>
+      <div class="badge">Juntos desde 12 de abril de 2025</div>
+    </div>
+
+    <div class="bigQ">
+      <h1>Will you be my Valentine?</h1>
+      <div class="sub">Una pregunta muy importante</div>
+    </div>
+
+    <div class="bigButtons">
+      <button class="btnYes" id="yesBtn">SI</button>
+      <button class="btnNo" id="noBtn">NO</button>
+    </div>
+
+    <div class="audioRow">
+      <button class="audioBtn" id="playBtn">Play</button>
+      <button class="audioBtn" id="pauseBtn">Pause</button>
+    </div>
+
+    <div class="counterWrap">
+      <div class="counterLabel">Tiempo juntos</div>
+      <div class="counter">
+        <div class="pill"><div class="num" id="days">0</div><div class="txt">DIAS</div></div>
+        <div class="pill"><div class="num" id="hours">00</div><div class="txt">HORAS</div></div>
+        <div class="pill"><div class="num" id="mins">00</div><div class="txt">MIN</div></div>
+        <div class="pill"><div class="num" id="secs">00</div><div class="txt">SEG</div></div>
+      </div>
+    </div>
+
+    <div class="carousel">
+      <div class="slide" id="slide">
+        <img id="slideImg" src="img/foto1.jpg" alt="foto grande">
+        <div class="navBtns">
+          <div class="navBtn" id="prevBtn">&#10094;</div>
+          <div class="navBtn" id="nextBtn">&#10095;</div>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <h2>Para ti, mi amor</h2>
+      <p>
+        Esto es para ti mi amor, con mucho cariño te preparo esto, sé que es difícil la distancia y no te puedo dar mucho,
+        pero esto espero que signifique mucho para ti, al igual que tus regalitos que te mandé, eres el amor de mi vida y
+        eres muy importante para mí, te amo mucho mi princesa.
+      </p>
+    </div>
+
+    <div class="footer">Hecho con amor</div>
+  </section>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>SI</h3>
+    <p id="modalText"></p>
+    <button class="audioBtn" id="closeBtn">Cerrar</button>
+  </div>
+</div>
+
+<script>
+const START_DATE = "2025-04-12T00:00:00";
+
+/* ✅ Pon tu archivo EXACTO así: Valentin/Favorito.mp3 (misma carpeta que index.html) */
+const SONG_FILE  = "audio/Favorito.mp3";
+
+const FULL_MODAL_TEXT =
+  "Me imaginé que dirías que sí, sé que es difícil decir que no jajajaja, " +
+  "pero gracias mi amor por decir que sí, mi corazoncito lindo.";
+
+/* Corazones flotando */
+const hearts = document.getElementById("hearts");
+for(let i=0;i<28;i++){
+  const h=document.createElement("div");
+  h.className="fheart";
+  h.style.left = Math.random()*100 + "vw";
+  const size = 10 + Math.random()*18;
+  h.style.width = size + "px";
+  h.style.height = size + "px";
+  h.style.animationDuration = (7 + Math.random()*8) + "s";
+  h.style.animationDelay = (-Math.random()*10) + "s";
+  h.style.opacity = (0.25 + Math.random()*0.5).toFixed(2);
+  hearts.appendChild(h);
+}
+
+/* Contador */
+const start = new Date(START_DATE).getTime();
+function updateCounter(){
+  let d = Date.now() - start; if(d<0) d=0;
+  const daysVal  = Math.floor(d / 86400000);
+  const hoursVal = Math.floor(d / 3600000) % 24;
+  const minsVal  = Math.floor(d / 60000) % 60;
+  const secsVal  = Math.floor(d / 1000) % 60;
+
+  document.getElementById("days").textContent  = daysVal;
+  document.getElementById("hours").textContent = String(hoursVal).padStart(2,"0");
+  document.getElementById("mins").textContent  = String(minsVal).padStart(2,"0");
+  document.getElementById("secs").textContent  = String(secsVal).padStart(2,"0");
+}
+updateCounter();
+setInterval(updateCounter, 1000);
+
+/* Música (robusta) */
+let audio = new Audio(SONG_FILE);
+audio.loop = true;
+
+audio.addEventListener("error", () => {
+  alert("No pude cargar la música. Revisa que exista el archivo: " + SONG_FILE);
+});
+
+document.getElementById("playBtn").onclick  = async () => {
+  try { await audio.play(); } catch {
+    alert("El navegador bloqueó el audio. Intenta dar Play otra vez.");
+  }
+};
+document.getElementById("pauseBtn").onclick = () => audio.pause();
+
+/* Botón NO */
+const noBtn = document.getElementById("noBtn");
+let stage = 0;
+function moveNo(){
+  noBtn.style.transform = `translate(${Math.random()*240-120}px,${Math.random()*180-90}px)`;
+}
+noBtn.onmouseenter = () => {
+  if(stage===0){ noBtn.textContent = "¿Segura?"; stage = 1; }
+  else { moveNo(); }
+};
+noBtn.onclick = () => {
+  if(stage===0){ noBtn.textContent = "¿Segura?"; stage = 1; }
+  else { moveNo(); }
+};
+
+/* Explosión */
+function explodeHearts(){
+  for(let i=0;i<46;i++){
+    const e=document.createElement("div");
+    e.className="pop-heart";
+    e.style.left="50vw";
+    e.style.top="45vh";
+    e.style.setProperty("--x",`${Math.random()*750-375}px`);
+    e.style.setProperty("--y",`${Math.random()*-600-130}px`);
+    const s = 10 + Math.random()*14;
+    e.style.width = s + "px";
+    e.style.height = s + "px";
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(),1200);
+  }
+}
+
+/* Texto letra por letra */
+let typingTimer=null;
+function typeText(el, text, speed=18){
+  clearInterval(typingTimer);
+  el.textContent="";
+  let i=0;
+  typingTimer=setInterval(()=>{
+    el.textContent += text[i] ?? "";
+    i++;
+    if(i>=text.length){
+      clearInterval(typingTimer);
+      typingTimer=null;
+    }
+  }, speed);
+}
+
+/* Vibración */
+function vibe(){
+  if(navigator.vibrate){
+    navigator.vibrate([40,60,40,120,60]);
+  }
+}
+
+/* Carrusel */
+const photos = [
+  "img/foto1.jpg",
+  "img/foto2.jpg",
+  "img/foto3.jpg",
+  "img/foto4.jpg",
+  "img/foto5.jpg",
+  "img/foto6.jpg"
+];
+
+const slide = document.getElementById("slide");
+const slideImg = document.getElementById("slideImg");
+const dots = document.getElementById("dots");
+let idx=0, timer=null;
+
+function renderDots(){
+  dots.innerHTML="";
+  photos.forEach((_, i)=>{
+    const d=document.createElement("div");
+    d.className="dot"+(i===idx?" active":"");
+    d.addEventListener("click",()=>goTo(i,true));
+    dots.appendChild(d);
+  });
+}
+function goTo(newIdx, userAction=false){
+  idx = (newIdx + photos.length) % photos.length;
+  slide.classList.add("fading");
+  setTimeout(()=>{
+    slideImg.src = photos[idx];
+    slide.classList.remove("fading");
+    renderDots();
+  }, 250);
+  if(userAction) restartAuto();
+}
+function next(userAction=false){ goTo(idx+1, userAction); }
+function prev(userAction=false){ goTo(idx-1, userAction); }
+
+document.getElementById("nextBtn").addEventListener("click",()=>next(true));
+document.getElementById("prevBtn").addEventListener("click",()=>prev(true));
+
+function startAuto(){ timer=setInterval(()=>next(false), 3500); }
+function stopAuto(){ if(timer) clearInterval(timer); timer=null; }
+function restartAuto(){ stopAuto(); startAuto(); }
+
+slide.addEventListener("mouseenter", stopAuto);
+slide.addEventListener("mouseleave", startAuto);
+
+renderDots(); startAuto();
+
+/* Sí */
+const hero = document.getElementById("hero");
+const reveal = document.getElementById("reveal");
+const modal = document.getElementById("modal");
+const modalText = document.getElementById("modalText");
+
+document.getElementById("yesBtn").onclick = async () => {
+  hero.classList.remove("heartbeat");
+  void hero.offsetWidth;
+  hero.classList.add("heartbeat");
+  hero.classList.add("glow");
+
+  document.body.classList.add("yesMode");
+  vibe();
+  explodeHearts();
+
+  reveal.classList.add("show");
+  reveal.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  modal.classList.add("show");
+  typeText(modalText, FULL_MODAL_TEXT, 18);
+
+  try { await audio.play(); } catch {}
+};
+
+document.getElementById("closeBtn").onclick = () => modal.classList.remove("show");
+</script>
+</body>
+</html>
